@@ -1,22 +1,24 @@
 package com.axlero.dashboard.Criteria_API.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.SQLRestriction;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
+import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Table(name = "widget_configs")
+@SQLRestriction("is_deleted = false")
 @Getter
 @Setter
 @NoArgsConstructor
 public class WidgetConfig {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     // R8: DASHBOARDS 1 : M WIDGET_CONFIGS
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -49,6 +51,10 @@ public class WidgetConfig {
     @Column(name = "group_by_column_key")
     private String groupByColumnKey;
 
+    /** DAY or MONTH (CHECK in V3); only meaningful when the group-by column is a DATE. */
+    @Column(name = "date_bucket", length = 10)
+    private String dateBucket;
+
     /** JSON array of MetricQuery filters ({field, operator, value}); null/empty = no filters. */
     @Column(name = "filters_json")
     private String filtersJson;
@@ -67,13 +73,20 @@ public class WidgetConfig {
     private Integer positionH;
 
     @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private Instant createdAt = Instant.now();
 
     @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt = LocalDateTime.now();
+    private Instant updatedAt = Instant.now();
+
+    // Soft delete, see Workspace.
+    @Column(name = "is_deleted", nullable = false)
+    private boolean deleted = false;
+
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
 
     @PreUpdate
     void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
+        this.updatedAt = Instant.now();
     }
 }

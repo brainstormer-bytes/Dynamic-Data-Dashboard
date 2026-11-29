@@ -4,11 +4,12 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
+import org.hibernate.annotations.SQLRestriction;
+import java.time.Instant;
 
 @Entity
 @Table(name = "workspaces")
+@SQLRestriction("is_deleted = false")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -27,5 +28,13 @@ public class Workspace {
     private String name;
 
     @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private Instant createdAt = Instant.now();
+
+    // Soft delete: normal queries never see a row with is_deleted = true (@SQLRestriction). The ADMIN restores or
+    // confirms within 10 hours, then the purge job deletes it for good. Only native queries can see these rows.
+    @Column(name = "is_deleted", nullable = false)
+    private boolean deleted = false;
+
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
 }

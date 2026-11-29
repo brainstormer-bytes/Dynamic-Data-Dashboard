@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.HexFormat;
 import java.util.Optional;
 
@@ -21,7 +21,7 @@ public class RefreshTokenService {
     private final RefreshTokenRepository refreshTokenRepository;
 
     @Transactional
-    public RefreshToken store(User user, String rawToken, LocalDateTime expiresAt) {
+    public RefreshToken store(User user, String rawToken, Instant expiresAt) {
         RefreshToken entity = new RefreshToken();
         entity.setUser(user);
         entity.setTokenHash(hash(rawToken));

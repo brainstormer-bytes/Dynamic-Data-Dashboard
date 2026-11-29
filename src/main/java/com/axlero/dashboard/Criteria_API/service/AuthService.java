@@ -23,7 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor
@@ -83,7 +83,7 @@ public class AuthService {
             refreshTokenService.revokeAllForUser(stored.getUser().getId());
             throw ApiException.unauthorized("Refresh token reuse detected. Please log in again");
         }
-        if (stored.getExpiresAt().isBefore(LocalDateTime.now())) {
+        if (stored.getExpiresAt().isBefore(Instant.now())) {
             throw ApiException.unauthorized("Refresh token expired");
         }
 
@@ -125,7 +125,7 @@ public class AuthService {
         String refreshToken = jwtService.generateRefreshToken(principal);
 
         User user = userRepository.getReferenceById(principal.getId());
-        LocalDateTime refreshExpiry = LocalDateTime.now().plus(Duration.ofMillis(jwtService.getRefreshExpirationMs()));
+        Instant refreshExpiry = Instant.now().plus(Duration.ofMillis(jwtService.getRefreshExpirationMs()));
         refreshTokenService.store(user, refreshToken, refreshExpiry);
 
         UserResponse userResponse = new UserResponse(principal.getId(), principal.getEmail(),

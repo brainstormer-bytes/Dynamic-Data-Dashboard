@@ -7,7 +7,7 @@ import org.springframework.http.MediaType;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 /**
  * Writes the same JSON shape as ErrorResponse straight to the servlet response.
@@ -20,7 +20,7 @@ final class SecurityErrorWriter {
 
     static void write(HttpServletRequest request, HttpServletResponse response,
                       HttpStatus status, String message) throws IOException {
-        String json = "{\"timestamp\":\"" + LocalDateTime.now() + "\","
+        String json = "{\"timestamp\":\"" + Instant.now() + "\","
                 + "\"status\":" + status.value() + ","
                 + "\"error\":\"" + escape(status.getReasonPhrase()) + "\","
                 + "\"message\":\"" + escape(message) + "\","
