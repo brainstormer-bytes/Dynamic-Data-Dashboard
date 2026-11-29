@@ -13,3 +13,5 @@ spring:
 app:
   rate-limit:
     enabled: false
+  mail:
+    enabled: false   # tests never open an SMTP connection

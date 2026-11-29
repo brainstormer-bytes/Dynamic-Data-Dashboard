@@ -6,33 +6,30 @@ import com.axlero.dashboard.Criteria_API.entity.User;
 import com.axlero.dashboard.Criteria_API.enums.UserStatus;
 import com.axlero.dashboard.Criteria_API.exception.ApiException;
 import com.axlero.dashboard.Criteria_API.repository.UserRepository;
+import com.axlero.dashboard.Criteria_API.validation.PasswordPolicy;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
-
 @Service
 @RequiredArgsConstructor
 public class RegisterService {
-
-    private static final int PASSWORD_MAX_BYTES = 72; // BCrypt ignores/rejects anything beyond 72 bytes
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
     /**
-     * Field-level rules (email format/length, password min length, displayName length) are Bean Validation
+     * Field-level rules (email format/length, displayName length, password policy) are Bean Validation
      * annotations on RegisterRequest, checked by @Valid in the controller (-> 400 with fieldErrors).
-     * Only the byte-based BCrypt limit lives here.
+     * The password policy is checked again here with the same PasswordPolicy, so no caller can skip it.
      */
     @Transactional
     public UserResponse register(RegisterRequest request) {
-        if (request.password().getBytes(StandardCharsets.UTF_8).length > PASSWORD_MAX_BYTES) {
-            throw ApiException.invalidField("password", "password must be at most " + PASSWORD_MAX_BYTES + " bytes");
-        }
+        PasswordPolicy.check(request.password()).ifPresent(message -> {
+            throw ApiException.invalidField("password", message);
+        });
         if (userRepository.existsByEmail(request.email())) {
             throw ApiException.conflict("Email is already registered");
         }

@@ -17,7 +17,7 @@ public enum ErrorCode {
             case 403 -> FORBIDDEN;
             case 404 -> NOT_FOUND;
             case 409 -> CONFLICT;
-            case 249 -> RATE_LIMITED;
+            case 429 -> RATE_LIMITED;
             default -> status >= 500 ? INTERNAL_ERROR : VALIDATION_FAILED;
         };
     }

@@ -17,10 +17,31 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration/client
+  mail:   # Mailtrap SMTP (sandbox inbox). The defaults let the app start without credentials; sending then fails and is only logged.
+    host: ${MAIL_HOST:sandbox.smtp.mailtrap.io}
+    port: ${MAIL_PORT:2525}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
 
 app:
   rate-limit:
     enabled: true
+  mail:
+    enabled: true
+    from: ${MAIL_FROM:no-reply@axlero.local}
+  password-reset:
+    # {token} is replaced by the raw token. Override with the env var APP_PASSWORD_RESET_LINK_TEMPLATE when the
+    # frontend page changes. Tip: "...#token={token}" keeps the token out of server logs and Referer headers.
+    link-template: http://localhost:5173/reset-password?token={token}
 
 server:
   error:

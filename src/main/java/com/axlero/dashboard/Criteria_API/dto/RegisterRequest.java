@@ -1,5 +1,6 @@
 package com.axlero.dashboard.Criteria_API.dto;
 
+import com.axlero.dashboard.Criteria_API.validation.StrongPassword;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -14,7 +15,7 @@ public record RegisterRequest(
         String email,
 
         @NotBlank(message = "password is required")
-        @Size(min = 8, message = "password must be at least 8 characters")
+        @StrongPassword
         String password,
 
         @NotBlank(message = "displayName is required")

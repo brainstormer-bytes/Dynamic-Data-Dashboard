@@ -2,6 +2,7 @@ package com.axlero.dashboard.Criteria_API.controller;
 
 import com.axlero.dashboard.Criteria_API.dto.*;
 import com.axlero.dashboard.Criteria_API.service.AuthService;
+import com.axlero.dashboard.Criteria_API.service.PasswordResetService;
 import com.axlero.dashboard.Criteria_API.service.RegisterService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ public class AuthController {
 
     private final RegisterService registerService;
     private final AuthService authService;
+    private final PasswordResetService passwordResetService;
 
     @PostMapping("/register")
     public ResponseEntity<UserResponse> register(@RequestBody RegisterRequest request) {
@@ -38,6 +40,22 @@ public class AuthController {
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(@Valid @RequestBody RefreshTokenRequest request) {
         authService.logout(request.refreshToken());
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * Always 202 for a well-formed e-mail, whether or not an account exists, so the response never reveals which
+     * addresses are registered. If the account exists a single-use reset link (15 minutes) is mailed.
+     */
+    @PostMapping("/unlock")
+    public ResponseEntity<Void> unlock(@Valid @RequestBody UnlockRequest request) {
+        passwordResetService.requestReset(request.email());
+        return ResponseEntity.accepted().build();
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        passwordResetService.resetPassword(request.token(), request.newPassword());
         return ResponseEntity.noContent().build();
     }
 }

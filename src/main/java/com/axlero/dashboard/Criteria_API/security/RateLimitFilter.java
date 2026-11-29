@@ -25,6 +25,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private static final Rule LOGIN = new Rule("login", 10, Duration.ofMinutes(1), false);
     private static final Rule REGISTER = new Rule("register", 10, Duration.ofHours(1), false);
     private static final Rule REFRESH = new Rule("refresh", 30, Duration.ofMinutes(1), false);
+    // Stage 2. unlock sends mail, so it is tight (5 per 15 minutes per IP; the service adds 3 per 15 minutes per address).
+    private static final Rule UNLOCK = new Rule("unlock", 5, Duration.ofMinutes(15), false);
+    private static final Rule RESET_PASSWORD = new Rule("reset-password", 10, Duration.ofMinutes(15), false);
     private static final Rule METRICS_QUERY = new Rule("metrics-query", 60, Duration.ofMinutes(1), true);
     private static final AntPathMatcher MATCHER = new AntPathMatcher();
 
@@ -54,6 +57,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
             case "/api/v1/auth/login" -> LOGIN;
             case "/api/v1/auth/register" -> REGISTER;
             case "/api/v1/auth/refresh" -> REFRESH;
+            case "/api/v1/auth/unlock" -> UNLOCK;
+            case "/api/v1/auth/reset-password" -> RESET_PASSWORD;
             default -> MATCHER.match("/api/v1/workspaces/*/metrics/query", path) ? METRICS_QUERY : null;
         };
     }

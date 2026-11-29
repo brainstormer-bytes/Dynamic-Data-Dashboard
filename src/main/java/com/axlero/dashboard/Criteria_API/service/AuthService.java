@@ -42,6 +42,11 @@ public class AuthService {
      * AuthenticationManager -> DaoAuthenticationProvider -> CustomUserDetailsService.loadUserByUsername()
      * -> PasswordEncoder.matches() -> account status checks -> authenticated token. Then JWTs are issued.
      * Bad credentials / locked / disabled accounts throw and are mapped in GlobalExceptionHandler.
+     *
+     * Lockout (openapi 2.5.0): every wrong password on an ACTIVE account adds 1 to users.failed_login_attempts and the
+     * 5th sets status LOCKED; a success sets the counter back to 0. noRollbackFor matters here: the failure is
+     * counted by an UPDATE and the exception is thrown afterwards, so without it the count would be rolled back.
+     * A correct password on a LOCKED account is not a failure; it gets 403 from the post-authentication check.
      */
     @Transactional
     public LoginResponse login(LoginRequest request) {
@@ -58,11 +63,13 @@ public class AuthService {
                     new UsernamePasswordAuthenticationToken(request.email(), request.password()));
         } catch (BadCredentialsException e) {
             rateLimiter.tryConsume(failureKey, MAX_LOGIN_FAILURES, LOGIN_FAILURE_PERIOD);
+            userRepository.recordFailedLogin(request.email(), MAX_LOGIN_FAILURES); // unknown e-mail: matches no row
             throw e;
         }
         rateLimiter.reset(failureKey);
 
         CustomUserDetails principal = (CustomUserDetails) authentication.getPrincipal();
+        userRepository.resetFailedLoginAttempts(principal.getId());
         return issueTokens(principal);
     }
 
