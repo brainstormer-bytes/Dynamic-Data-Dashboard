@@ -18,10 +18,10 @@ spring:
     enabled: true
     locations: classpath:db/migration/client
   mail:   # Mailtrap SMTP (sandbox inbox). The defaults let the app start without credentials; sending then fails and is only logged.
-    host: ${MAIL_HOST:sandbox.smtp.mailtrap.io}
-    port: ${MAIL_PORT:2525}
-    username: ${MAIL_USERNAME:}
-    password: ${MAIL_PASSWORD:}
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
     properties:
       mail:
         smtp:

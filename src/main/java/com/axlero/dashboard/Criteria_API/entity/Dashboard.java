@@ -4,11 +4,14 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.SQLRestriction;
+
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
 @Table(name = "dashboards")
+@SQLRestriction("is_deleted = false")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -25,7 +28,8 @@ public class Dashboard {
 
     // R7: USERS 1 : M DASHBOARDS
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "created_by_user_id", nullable = false)
+    // never changes (audit trail): updatable = false here, and V4 adds a trigger so the database refuses it too
+    @JoinColumn(name = "created_by_user_id", nullable = false, updatable = false)
     private User createdBy;
 
     @Column(nullable = false)

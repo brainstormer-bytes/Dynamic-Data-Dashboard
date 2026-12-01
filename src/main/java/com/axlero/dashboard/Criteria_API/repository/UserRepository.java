@@ -1,7 +1,9 @@
 package com.axlero.dashboard.Criteria_API.repository;
 
 import com.axlero.dashboard.Criteria_API.entity.User;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -12,6 +14,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
 
     boolean existsByEmail(String email);
+
+    /** Row lock used by POST /workspaces so two parallel creates cannot both pass the 5-workspace limit. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select u from User u where u.id = :id")
+    Optional<User> findByIdForUpdate(@Param("id") Long id);
 
     /**
      * One atomic UPDATE per failed login: counts the failure and sets LOCKED on the failure that reaches
