@@ -1,6 +1,5 @@
 package com.axlero.dashboard.Criteria_API.exception;
 
-import com.axlero.dashboard.Criteria_API.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
 
 import java.util.List;
