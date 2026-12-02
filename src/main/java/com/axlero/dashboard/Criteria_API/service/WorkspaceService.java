@@ -12,6 +12,7 @@ import com.axlero.dashboard.Criteria_API.repository.UserRepository;
 import com.axlero.dashboard.Criteria_API.repository.WorkspaceMemberRepository;
 import com.axlero.dashboard.Criteria_API.repository.WorkspaceRepository;
 import lombok.RequiredArgsConstructor;
+import com.axlero.dashboard.Criteria_API.audit.AuditWriter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -30,6 +31,7 @@ public class WorkspaceService {
     private final WorkspaceMemberRepository memberRepository;
     private final UserRepository userRepository;
     private final WorkspaceAccessService accessService;
+    private final AuditWriter auditWriter;
 
     /** Workspaces the caller belongs to, or (deleted = true) the ones pending deletion where the caller is the ADMIN. */
     @Transactional(readOnly = true)
@@ -86,12 +88,16 @@ public class WorkspaceService {
         if (workspaceRepository.restorePending(workspaceId, SoftDeletePolicy.cutoff()) != 1) {
             throw WorkspaceAccessService.notFound(workspaceId); // confirmed or expired in the meantime
         }
+        auditWriter.record("RESTORE", "WORKSPACE", String.valueOf(workspaceId), workspaceId);   // native update: JPA cannot see it
     }
 
     /** Removes the workspace for good now (ON DELETE CASCADE does the rest). It can no longer be restored. */
     @Transactional
     public void confirmDelete(Long userId, Long workspaceId) {
         accessService.requireAdminOfPendingDeletion(workspaceId, userId);
+        // Written first, while the workspace row still exists: the FK is ON DELETE SET NULL, so the delete below leaves
+        // this row behind with workspace_id NULL (readable by PLATFORM_ADMIN only). If the delete fails, all rolls back.
+        auditWriter.record("CONFIRM_DELETE", "WORKSPACE", String.valueOf(workspaceId), workspaceId);
         if (workspaceRepository.deletePending(workspaceId, SoftDeletePolicy.cutoff()) != 1) {
             throw WorkspaceAccessService.notFound(workspaceId);
         }

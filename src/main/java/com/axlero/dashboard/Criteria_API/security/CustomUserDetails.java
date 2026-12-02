@@ -16,8 +16,14 @@ public class CustomUserDetails implements UserDetails {
     private final String displayName;
     private final String password;
     private final UserStatus status;
+    private final boolean platformAdmin;
 
     public CustomUserDetails(User user) {
+        this(user, false);
+    }
+
+    public CustomUserDetails(User user, boolean platformAdmin) {
+        this.platformAdmin = platformAdmin;
         this.id = user.getId();
         this.email = user.getEmail();
         this.displayName = user.getDisplayName();
@@ -44,6 +50,9 @@ public class CustomUserDetails implements UserDetails {
      */
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
+        if (platformAdmin) {
+            return List.of(new SimpleGrantedAuthority("ROLE_USER"), new SimpleGrantedAuthority("ROLE_PLATFORM_ADMIN"));
+        }
         return List.of(new SimpleGrantedAuthority("ROLE_USER"));
     }
 

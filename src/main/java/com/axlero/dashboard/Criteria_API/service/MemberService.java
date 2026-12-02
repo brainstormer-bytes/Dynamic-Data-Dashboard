@@ -10,6 +10,7 @@ import com.axlero.dashboard.Criteria_API.exception.ApiException;
 import com.axlero.dashboard.Criteria_API.repository.UserRepository;
 import com.axlero.dashboard.Criteria_API.repository.WorkspaceMemberRepository;
 import lombok.RequiredArgsConstructor;
+import com.axlero.dashboard.Criteria_API.audit.AuditWriter;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +34,7 @@ public class MemberService {
     private final WorkspaceMemberRepository memberRepository;
     private final UserRepository userRepository;
     private final WorkspaceAccessService accessService;
+    private final AuditWriter auditWriter;
 
     @Transactional(readOnly = true)
     public List<MemberResponse> list(Long callerId, Long workspaceId) {
@@ -114,6 +116,8 @@ public class MemberService {
         memberRepository.saveAndFlush(current);
         target.setRole(WorkspaceRole.ADMIN);
         memberRepository.saveAndFlush(target);
+        // the two role changes are logged as MEMBER updates by the listener; this is the one entry that says why
+        auditWriter.record("TRANSFER_OWNERSHIP", "WORKSPACE", String.valueOf(workspaceId), workspaceId);
     }
 
     private static WorkspaceRole assignableRole(WorkspaceRole role) {

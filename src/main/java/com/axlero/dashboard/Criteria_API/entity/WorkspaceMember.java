@@ -1,5 +1,6 @@
 package com.axlero.dashboard.Criteria_API.entity;
 
+import com.axlero.dashboard.Criteria_API.audit.AuditEntityListener;
 import com.axlero.dashboard.Criteria_API.enums.WorkspaceRole;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -11,6 +12,7 @@ import java.time.Instant;
 /** Junction table between users and workspaces. */
 @Entity
 @Table(name = "workspace_members")
+@EntityListeners(AuditEntityListener.class)
 @Getter
 @Setter
 @NoArgsConstructor

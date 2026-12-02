@@ -11,19 +11,20 @@ import org.springframework.stereotype.Service;
 public class CustomUserDetailsService implements UserDetailsService {
 
     private final UserRepository userRepository;
+    private final PlatformAdmins platformAdmins;
 
     /** Used by login (AuthenticationManager): the "username" is the email. */
     @Override
     public CustomUserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         return userRepository.findByEmail(email)
-                .map(CustomUserDetails::new)
+                .map(user -> new CustomUserDetails(user, platformAdmins.isPlatformAdmin(user.getId())))
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
     }
 
     /** Used by JwtAuthenticationFilter: the access token subject is the immutable user id. */
     public CustomUserDetails loadUserById(Long id) throws UsernameNotFoundException {
         return userRepository.findById(id)
-                .map(CustomUserDetails::new)
+                .map(user -> new CustomUserDetails(user, platformAdmins.isPlatformAdmin(user.getId())))
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
     }
 }

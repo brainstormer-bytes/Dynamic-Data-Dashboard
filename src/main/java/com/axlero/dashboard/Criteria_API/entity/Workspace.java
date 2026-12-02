@@ -1,5 +1,6 @@
 package com.axlero.dashboard.Criteria_API.entity;
 
+import com.axlero.dashboard.Criteria_API.audit.AuditEntityListener;
 import jakarta.persistence.*;
 import org.hibernate.annotations.SQLRestriction;
 import lombok.Getter;
@@ -11,10 +12,11 @@ import java.time.Instant;
 @Entity
 @Table(name = "workspaces")
 @SQLRestriction("is_deleted = false")
+@EntityListeners(AuditEntityListener.class)
 @Getter
 @Setter
 @NoArgsConstructor
-public class Workspace {
+public class Workspace implements SoftDeletable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -39,4 +41,14 @@ public class Workspace {
 
     @Column(name = "deleted_at")
     private Instant deletedAt;
+
+    /** Not a column: the deleted flag as loaded, so the audit listener can tell DELETE / RESTORE from UPDATE. */
+    @Transient
+    private boolean deletedWhenLoaded;
+
+    @PostLoad
+    @Override
+    public void rememberDeletedState() {
+        this.deletedWhenLoaded = this.deleted;
+    }
 }
