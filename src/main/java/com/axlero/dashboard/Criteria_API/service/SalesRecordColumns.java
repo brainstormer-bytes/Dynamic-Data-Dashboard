@@ -24,10 +24,12 @@ import java.util.TreeMap;
 public class SalesRecordColumns {
 
     private final Map<String, DataType> allowlist;
+    private final Map<String, Class<?>> javaTypes;
 
     public SalesRecordColumns(EntityManagerFactory entityManagerFactory) {
         EntityType<SalesRecord> type = entityManagerFactory.getMetamodel().entity(SalesRecord.class);
         Map<String, DataType> columns = new TreeMap<>();
+        Map<String, Class<?>> types = new TreeMap<>();
         for (SingularAttribute<? super SalesRecord, ?> attribute : type.getSingularAttributes()) {
             if (attribute.isId() || attribute.isAssociation()) {
                 continue;
@@ -35,14 +37,37 @@ public class SalesRecordColumns {
             DataType dataType = dataTypeOf(attribute.getJavaType());
             if (dataType != null) {
                 columns.put(attribute.getName(), dataType);
+                types.put(attribute.getName(), attribute.getJavaType());
             }
         }
         this.allowlist = Collections.unmodifiableMap(columns);
+        this.javaTypes = Collections.unmodifiableMap(types);
     }
 
     /** attribute name -> data type, sorted by name, read-only. */
     public Map<String, DataType> allowlist() {
         return allowlist;
+    }
+
+    /**
+     * The allowlist's own string that equals {@code name}, or null. The query engine only ever hands attribute names to the
+     * Criteria API after they passed through here, so a request string is never used as a path.
+     */
+    public String canonicalName(String name) {
+        if (name == null) {
+            return null;
+        }
+        for (String allowed : allowlist.keySet()) {
+            if (allowed.equals(name)) {
+                return allowed;
+            }
+        }
+        return null;
+    }
+
+    /** The Java type of the entity attribute behind a column (BigDecimal, Integer, String, LocalDate...). */
+    public Class<?> javaTypeOf(String canonicalName) {
+        return javaTypes.get(canonicalName);
     }
 
     private static DataType dataTypeOf(Class<?> javaType) {

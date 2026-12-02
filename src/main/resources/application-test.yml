@@ -15,3 +15,5 @@ app:
     enabled: false
   mail:
     enabled: false   # tests never open an SMTP connection
+  redis:
+    enabled: false   # tests use the Caffeine cache and the in-memory limiter; no Redis needed
