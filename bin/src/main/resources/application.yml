@@ -1,0 +1,70 @@
+jwt:
+  secret: ${JWT_SECRET}                       # Base64, >= 32 bytes. Generate: openssl rand -base64 32
+  access-expiration: ${JWT_ACCESS_EXPIRATION}
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION}
+
+spring:
+  application:
+    name: Criteria-API
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration/client
+  data:
+    redis:   # shared cache + rate limiter. Short timeouts: a dead Redis must fail fast so the fallbacks take over.
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 500ms
+      connect-timeout: 500ms
+      repositories:
+        enabled: false   # Redis is used as a cache/limiter only, not for Spring Data repositories
+  mail:   # Mailtrap SMTP (sandbox inbox). The defaults let the app start without credentials; sending then fails and is only logged.
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+app:
+  rate-limit:
+    enabled: true
+  redis:
+    enabled: true   # false = no Redis at all: per-instance Caffeine cache and per-instance rate limiter
+  cors:
+    # Explicit origins only, comma separated (env APP_CORS_ALLOWED_ORIGINS). A wildcard or an empty list stops the app at startup.
+    allowed-origins: http://localhost:5173
+  query:
+    max-filters: 20
+    max-in-values: 500
+    max-points: 1000        # groups per metric query (400 above)
+    timeout-seconds: 8      # statement timeout; a timeout is a generic 500 INTERNAL_ERROR
+  export:
+    max-rows: 10000         # 400 above, EDITOR/ADMIN only
+  mail:
+    enabled: true
+    from: ${MAIL_FROM:no-reply@axlero.local}
+  password-reset:
+    # {token} is replaced by the raw token. Override with the env var APP_PASSWORD_RESET_LINK_TEMPLATE when the
+    # frontend page changes. Tip: "...#token={token}" keeps the token out of server logs and Referer headers.
+    link-template: http://localhost:5173/reset-password?token={token}
+
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
