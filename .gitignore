@@ -38,3 +38,7 @@ frontend/dist/
 .env.*
 !.env.example
 bin/
+
+*.tsbuildinfo
+.env
+frontend/dist/
