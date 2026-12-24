@@ -1,6 +1,5 @@
 package com.axlero.dashboard.Criteria_API.security.handler;
 
-import com.axlero.dashboard.Criteria_API.security.SecurityErrorWriter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;

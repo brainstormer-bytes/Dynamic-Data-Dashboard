@@ -47,7 +47,7 @@ public class SecurityConfig {
                         .authenticationEntryPoint(authenticationEntryPoint)   // 401
                         .accessDeniedHandler(accessDeniedHandler))            // 403
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/auth/**").permitAll()
+                        .requestMatchers("/api/v1/auth/**", "/actuator/health", "/actuator/health/**").permitAll()
                         .anyRequest().authenticated())
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

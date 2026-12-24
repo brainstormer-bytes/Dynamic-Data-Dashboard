@@ -13,13 +13,13 @@ import java.time.Instant;
  * Writes the same JSON shape as ErrorResponse straight to the servlet response.
  * Hand-built on purpose: no dependency on a specific Jackson version (Boot 4 uses Jackson 3).
  */
-final class SecurityErrorWriter {
+public final class SecurityErrorWriter {
 
     private SecurityErrorWriter() {
     }
 
-    static void write(HttpServletRequest request, HttpServletResponse response,
-                      HttpStatus status, String message) throws IOException {
+    public static void write(HttpServletRequest request, HttpServletResponse response,
+                             HttpStatus status, String message) throws IOException {
         String json = "{\"timestamp\":\"" + Instant.now() + "\","
                 + "\"status\":" + status.value() + ","
                 + "\"error\":\"" + escape(status.getReasonPhrase()) + "\","

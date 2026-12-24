@@ -109,7 +109,7 @@ public class DatasetService {
                 column.isGroupable(), column.isFilterable(), new ArrayList<>(parseAggregations(column.getAllowedAggregations())));
     }
 
-    static Set<Aggregation> parseAggregations(String csv) {
+    public static Set<Aggregation> parseAggregations(String csv) {
         Set<Aggregation> result = EnumSet.noneOf(Aggregation.class);
         if (csv != null) {
             Arrays.stream(csv.split(",")).map(String::trim).filter(s -> !s.isEmpty()).forEach(s -> result.add(Aggregation.valueOf(s)));

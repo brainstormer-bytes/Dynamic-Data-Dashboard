@@ -29,7 +29,7 @@ public interface WorkspaceMemberRepository extends JpaRepository<WorkspaceMember
     List<WorkspaceMember> findAllWithUser(@Param("workspaceId") Long workspaceId);
 
     /** Workspaces the user belongs to, with the user's own role. Soft-deleted workspaces are left out. */
-    @Query(value = "select new com.axlero.dashboard.Criteria_API.dto.WorkspaceResponse(w.id, w.name, m.role) "
+    @Query(value = "select new com.axlero.dashboard.Criteria_API.workspace.dto.WorkspaceResponse(w.id, w.name, m.role) "
             + "from WorkspaceMember m join m.workspace w "
             + "where m.user.id = :userId and w.deleted = false order by w.name, w.id",
             countQuery = "select count(m) from WorkspaceMember m join m.workspace w "

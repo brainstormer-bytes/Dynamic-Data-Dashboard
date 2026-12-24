@@ -2,7 +2,8 @@ package com.axlero.dashboard.Criteria_API.ratelimit.filter;
 
 import com.axlero.dashboard.Criteria_API.authentication.security.CustomUserDetails;
 import com.axlero.dashboard.Criteria_API.ratelimit.service.RateLimiter;
-import com.axlero.dashboard.Criteria_API.security.SecurityErrorWriter;
+import com.axlero.dashboard.Criteria_API.ratelimit.util.ClientIpResolver;
+import com.axlero.dashboard.Criteria_API.security.handler.SecurityErrorWriter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,6 +36,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private static final AntPathMatcher MATCHER = new AntPathMatcher();
 
     private final RateLimiter rateLimiter;
+    private final ClientIpResolver clientIpResolver;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
@@ -73,6 +75,6 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 return "user:" + user.getId();
             }
         }
-        return "ip:" + request.getRemoteAddr();
+        return "ip:" + clientIpResolver.resolve(request);
     }
 }

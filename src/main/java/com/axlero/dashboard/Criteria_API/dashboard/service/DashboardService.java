@@ -7,7 +7,7 @@ import com.axlero.dashboard.Criteria_API.pagination.PageResponse;
 import com.axlero.dashboard.Criteria_API.widget.dto.WidgetResponse;
 import com.axlero.dashboard.Criteria_API.dashboard.entity.Dashboard;
 import com.axlero.dashboard.Criteria_API.datetime.DateTimeFormat;
-import com.axlero.dashboard.Criteria_API.service.WidgetMapper;
+import com.axlero.dashboard.Criteria_API.widget.service.WidgetMapper;
 import com.axlero.dashboard.Criteria_API.workspace.member.enums.WorkspaceRole;
 import com.axlero.dashboard.Criteria_API.exception.ApiException;
 import com.axlero.dashboard.Criteria_API.dashboard.repository.DashboardRepository;
@@ -108,7 +108,7 @@ public class DashboardService {
     // ------------------------------------------------------------ shared with WidgetService
 
     /** Active dashboard of THIS workspace, or 404 (also for a dashboard of another workspace and for a deleted one). */
-    Dashboard find(Long workspaceId, UUID dashboardId) {
+    public Dashboard find(Long workspaceId, UUID dashboardId) {
         return dashboardRepository.findByIdAndWorkspaceId(dashboardId, workspaceId)
                 .orElseThrow(() -> ApiException.notFound("Dashboard " + dashboardId + " not found"));
     }

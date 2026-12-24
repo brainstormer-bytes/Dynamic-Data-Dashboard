@@ -7,7 +7,9 @@ import com.axlero.dashboard.Criteria_API.authentication.enums.UserStatus;
 import com.axlero.dashboard.Criteria_API.exception.ApiException;
 import com.axlero.dashboard.Criteria_API.authentication.repository.UserRepository;
 import com.axlero.dashboard.Criteria_API.authentication.validation.PasswordPolicy;
+import com.axlero.dashboard.Criteria_API.demo.DemoAccountService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -19,6 +21,7 @@ public class RegisterService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ObjectProvider<DemoAccountService> demoAccountService;
 
     /**
      * Field-level rules (email format/length, displayName length, password policy) are Bean Validation
@@ -45,6 +48,8 @@ public class RegisterService {
         } catch (DataIntegrityViolationException e) { // two requests racing past the exists check
             throw ApiException.conflict("Email is already registered");
         }
+        final User savedUser = user;
+        demoAccountService.ifAvailable(svc -> svc.attachToDemoWorkspaceIfPresent(savedUser));
         return UserResponse.from(user);
     }
 }

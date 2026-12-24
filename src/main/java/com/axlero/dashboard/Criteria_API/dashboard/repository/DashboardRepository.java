@@ -48,4 +48,9 @@ public interface DashboardRepository extends JpaRepository<Dashboard, UUID> {
     @Query(value = "delete from dashboards where id = :id and workspace_id = :workspaceId "
             + "and is_deleted = true and deleted_at > :cutoff", nativeQuery = true)
     int deletePending(@Param("id") UUID id, @Param("workspaceId") Long workspaceId, @Param("cutoff") Instant cutoff);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(value = "delete from dashboards where is_deleted = true and deleted_at <= :cutoff",
+            nativeQuery = true)
+    int purgeExpired(@Param("cutoff") Instant cutoff);
 }

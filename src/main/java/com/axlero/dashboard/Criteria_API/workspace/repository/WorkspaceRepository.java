@@ -46,6 +46,11 @@ public interface WorkspaceRepository extends JpaRepository<Workspace, Long> {
             nativeQuery = true)
     int deletePending(@Param("id") Long id, @Param("cutoff") Instant cutoff);
 
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(value = "delete from workspaces where is_deleted = true and deleted_at <= :cutoff",
+            nativeQuery = true)
+    int purgeExpired(@Param("cutoff") Instant cutoff);
+
     @Query(value = "select w.id as id, w.name as name from workspaces w "
             + "join workspace_members m on m.workspace_id = w.id "
             + "where m.user_id = :userId and m.role = 'ADMIN' and w.is_deleted = true and w.deleted_at > :cutoff "

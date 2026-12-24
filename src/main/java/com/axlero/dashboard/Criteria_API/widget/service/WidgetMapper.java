@@ -13,12 +13,12 @@ import com.axlero.dashboard.Criteria_API.metric.query.FiltersJson;
 import java.util.List;
 
 /** WidgetConfig (database shape) -> WidgetResponse (contract shape). Call inside a transaction (the dataset is lazy). */
-final class WidgetMapper {
+public final class WidgetMapper {
 
-    private WidgetMapper() {
+    public WidgetMapper() {
     }
 
-    static WidgetResponse toResponse(WidgetConfig widget) {
+    public static WidgetResponse toResponse(WidgetConfig widget) {
         List<FilterDto> filters = FiltersJson.read(widget.getFiltersJson());
         MetricQueryDto query = new MetricQueryDto(
                 widget.getDataset().getDatasetKey(),
