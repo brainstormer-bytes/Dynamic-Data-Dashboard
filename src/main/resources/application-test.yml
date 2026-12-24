@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: ${TEST_DB_URL}
+    username: ${TEST_DB_USER}
+    password: ${TEST_DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration/test
+
+app:
+  rate-limit:
+    enabled: false
+  mail:
+    enabled: false   # tests never open an SMTP connection
+  redis:
+    enabled: false   # tests use the Caffeine cache and the in-memory limiter; no Redis needed
