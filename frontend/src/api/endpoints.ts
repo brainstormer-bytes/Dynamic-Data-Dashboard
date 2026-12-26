@@ -9,6 +9,7 @@ import type {
   DatasetCreateRequest,
   DatasetResponse,
   ExportFormat,
+  ImportResult,
   LoginRequest,
   LoginResponse,
   MemberResponse,
@@ -112,6 +113,18 @@ export const datasetsApi = {
 
   create: async (workspaceId: number, body: DatasetCreateRequest): Promise<DatasetResponse> =>
     (await apiClient.post<DatasetResponse>(`/api/v1/workspaces/${workspaceId}/datasets`, body)).data,
+
+  importCsv: async (workspaceId: number, datasetKey: string, file: File): Promise<ImportResult> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return (
+      await apiClient.post<ImportResult>(
+        `/api/v1/workspaces/${workspaceId}/datasets/${encodeURIComponent(datasetKey)}/records/import`,
+        formData,
+        { headers: { 'Content-Type': 'multipart/form-data' } },
+      )
+    ).data;
+  },
 };
 
 export const dashboardsApi = {

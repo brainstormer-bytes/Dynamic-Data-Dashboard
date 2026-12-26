@@ -8,12 +8,34 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import {
+  Activity,
+  BarChart3,
+  FolderKanban,
+  LayoutDashboard,
+  LogOut,
+  ShieldCheck,
+  Trash2,
+  Users,
+} from 'lucide-react';
+import { workspacesApi } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { workspaceId } = useParams<{ workspaceId?: string }>();
+  const wsId = workspaceId ? Number(workspaceId) : undefined;
+
+  const { data: workspacesPage } = useQuery({
+    queryKey: ['workspaces', 'active'],
+    queryFn: () => workspacesApi.list({ size: 50 }),
+    enabled: Boolean(wsId && Number.isFinite(wsId)),
+  });
+
+  const myRole = wsId ? workspacesPage?.content.find((w) => w.id === wsId)?.role : undefined;
+  const isAdmin = myRole === 'ADMIN';
 
   const handleLogout = async () => {
     await logout();
@@ -34,6 +56,12 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             <FolderKanban size={17} />
             Workspaces
           </NavLink>
+          {user?.role === 'PLATFORM_ADMIN' && (
+            <NavLink to="/audit-logs" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              <ShieldCheck size={17} />
+              Platform Audit Log
+            </NavLink>
+          )}
         </nav>
 
         {workspaceId && (
@@ -68,6 +96,37 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               <Activity size={17} />
               Audit Logs
             </NavLink>
+              to={`/workspaces/${workspaceId}/explore`}
+              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+            >
+              <BarChart3 size={17} />
+              Explore Data
+            </NavLink>
+            <NavLink
+              to={`/workspaces/${workspaceId}/members`}
+              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+            >
+              <Users size={17} />
+              Members
+            </NavLink>
+            {isAdmin && (
+              <>
+                <NavLink
+                  to={`/workspaces/${workspaceId}/trash`}
+                  className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                >
+                  <Trash2 size={17} />
+                  Trash
+                </NavLink>
+                <NavLink
+                  to={`/workspaces/${workspaceId}/audit-logs`}
+                  className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                >
+                  <Activity size={17} />
+                  Audit Logs
+                </NavLink>
+              </>
+            )}
           </nav>
         )}
 

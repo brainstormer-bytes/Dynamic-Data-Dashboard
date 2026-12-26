@@ -9,5 +9,4 @@ public class CriteriaApiApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(CriteriaApiApplication.class, args);
 	}
-
 }

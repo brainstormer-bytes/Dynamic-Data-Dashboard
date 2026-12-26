@@ -16,6 +16,13 @@ import type {
 } from '../api/types';
 import { ALLOWED_OPERATORS, getColumn, validateMetricQuery } from '../utils/queryValidator';
 import { ChartRenderer } from './ChartRenderer';
+import { Play, X } from 'lucide-react';
+import { metricsApi } from '../api/endpoints';
+import { normalizeApiError } from '../api/errors';
+import type { ChartType, DatasetResponse, MetricResult, WidgetRequest, WidgetResponse } from '../api/types';
+import { validateMetricQuery } from '../utils/queryValidator';
+import { ChartRenderer } from './ChartRenderer';
+import { buildMetricQuery, createInitialQueryDraft, QueryForm, type QueryDraftState } from './QueryForm';
 
 interface WidgetBuilderModalProps {
   workspaceId: number;
@@ -56,6 +63,13 @@ export const WidgetBuilderModal: React.FC<WidgetBuilderModalProps> = ({
       operator: f.operator,
       rawValue: Array.isArray(f.value) ? f.value.join(', ') : String(f.value),
     })),
+  const [title, setTitle] = useState(initialWidget?.title ?? '');
+  const [chartType, setChartType] = useState<ChartType>(initialWidget?.chartType ?? 'BAR');
+  const [draft, setDraft] = useState<QueryDraftState>(() =>
+    createInitialQueryDraft(datasets, initialWidget?.query),
+  );
+  const [widthSpan, setWidthSpan] = useState<number>(
+    initialWidget?.position?.w ?? (initialWidget?.chartType === 'KPI' ? 4 : 6),
   );
 
   const [preview, setPreview] = useState<MetricResult | null>(null);
@@ -130,6 +144,11 @@ export const WidgetBuilderModal: React.FC<WidgetBuilderModalProps> = ({
   const handlePreview = async () => {
     setErrorMsg(null);
     const query = buildQuery();
+  const dataset = useMemo(() => datasets.find((d) => d.key === draft.datasetKey), [datasets, draft.datasetKey]);
+
+  const handlePreview = async () => {
+    setErrorMsg(null);
+    const query = buildMetricQuery(draft, dataset, chartType);
     const clientErrors = validateMetricQuery(query, dataset);
     setFieldErrors(clientErrors);
     if (Object.keys(clientErrors).length > 0) return;
@@ -141,6 +160,11 @@ export const WidgetBuilderModal: React.FC<WidgetBuilderModalProps> = ({
     } catch (err) {
       const apiErr = normalizeApiError(err);
       setErrorMsg(apiErr.message);
+      setErrorMsg(
+        apiErr.status === 429 && apiErr.retryAfterSeconds
+          ? `Rate limit reached (60 queries/min). Please wait ${apiErr.retryAfterSeconds}s and retry.`
+          : apiErr.message,
+      );
       setFieldErrors(apiErr.fieldErrorMap());
     } finally {
       setPreviewing(false);
@@ -152,6 +176,7 @@ export const WidgetBuilderModal: React.FC<WidgetBuilderModalProps> = ({
     setErrorMsg(null);
     const trimmedTitle = title.trim();
     const query = buildQuery();
+    const query = buildMetricQuery(draft, dataset, chartType);
     const clientErrors = validateMetricQuery(query, dataset);
     if (!trimmedTitle) clientErrors.title = 'Widget title is required.';
     setFieldErrors(clientErrors);
@@ -163,6 +188,7 @@ export const WidgetBuilderModal: React.FC<WidgetBuilderModalProps> = ({
         title: trimmedTitle,
         chartType,
         position: initialWidget?.position ?? { x: 0, y: 0, w: chartType === 'KPI' ? 4 : 6, h: 4 },
+        position: { ...(initialWidget?.position ?? { x: 0, y: 0, h: 4 }), w: widthSpan },
         query,
       });
       onClose();
@@ -220,6 +246,11 @@ export const WidgetBuilderModal: React.FC<WidgetBuilderModalProps> = ({
                 className="select"
                 value={chartType}
                 onChange={(e) => setChartType(e.target.value as ChartType)}
+                onChange={(e) => {
+                  const next = e.target.value as ChartType;
+                  setChartType(next);
+                  if (!initialWidget) setWidthSpan(next === 'KPI' ? 4 : 6);
+                }}
               >
                 <option value="BAR">Bar chart (BAR)</option>
                 <option value="LINE">Line chart (LINE)</option>
@@ -413,6 +444,32 @@ export const WidgetBuilderModal: React.FC<WidgetBuilderModalProps> = ({
               );
             })}
           </div>
+              <label htmlFor="wb-width">Widget width (grid columns)</label>
+              <select
+                id="wb-width"
+                className="select"
+                value={widthSpan}
+                onChange={(e) => setWidthSpan(Number(e.target.value))}
+              >
+                <option value={4}>Narrow (4 / 12)</option>
+                <option value={6}>Half (6 / 12)</option>
+                <option value={8}>Wide (8 / 12)</option>
+                <option value={12}>Full width (12 / 12)</option>
+              </select>
+            </div>
+          </div>
+
+          <QueryForm
+            datasets={datasets}
+            draft={draft}
+            chartType={chartType}
+            fieldErrors={fieldErrors}
+            onChange={(next) => {
+              setDraft(next);
+              setPreview(null);
+            }}
+            idPrefix="wb"
+          />
 
           {preview && (
             <div className="card" style={{ background: 'var(--surface-subtle)' }}>
