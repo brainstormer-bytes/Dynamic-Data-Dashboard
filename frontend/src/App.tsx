@@ -6,9 +6,11 @@ import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { AuditLogsPage } from './pages/AuditLogsPage';
 import { DashboardViewPage } from './pages/DashboardViewPage';
+import { ExploreDataPage } from './pages/ExploreDataPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
 import { MembersPage } from './pages/MembersPage';
+import { PlatformAuditLogsPage } from './pages/PlatformAuditLogsPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { TrashPage } from './pages/TrashPage';
@@ -41,10 +43,26 @@ export const App: React.FC = () => {
               }
             />
             <Route
+              path="/audit-logs"
+              element={
+                <Wrapped>
+                  <PlatformAuditLogsPage />
+                </Wrapped>
+              }
+            />
+            <Route
               path="/workspaces/:workspaceId"
               element={
                 <Wrapped>
                   <WorkspaceDetailPage />
+                </Wrapped>
+              }
+            />
+            <Route
+              path="/workspaces/:workspaceId/explore"
+              element={
+                <Wrapped>
+                  <ExploreDataPage />
                 </Wrapped>
               }
             />

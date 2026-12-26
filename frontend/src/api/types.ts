@@ -173,6 +173,11 @@ export interface DatasetCreateRequest {
   columns: ColumnMetadata[];
 }
 
+export interface ImportResult {
+  datasetKey: string;
+  rowsImported: number;
+}
+
 // ---------- Dashboards
 export interface DashboardRequest {
   name: string;

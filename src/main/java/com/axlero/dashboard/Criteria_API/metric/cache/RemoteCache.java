@@ -9,4 +9,6 @@ public interface RemoteCache {
     Optional<String> get(String key);
 
     void put(String key, String value, Duration ttl);
+
+    void evictByPrefix(String prefix);
 }

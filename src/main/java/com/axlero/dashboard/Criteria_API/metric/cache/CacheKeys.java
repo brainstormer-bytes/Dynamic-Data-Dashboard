@@ -20,8 +20,12 @@ public final class CacheKeys {
     }
 
     public static String metricKey(Long workspaceId, String datasetKey, String canonicalQuery) {
+        return metricPrefix(workspaceId, datasetKey) + sha256Hex(canonicalQuery);
+    }
+
+    public static String metricPrefix(Long workspaceId, String datasetKey) {
         String dataset = PLAIN.matcher(datasetKey).matches() ? datasetKey : "h" + sha256Hex(datasetKey);
-        return "metrics:v1:" + workspaceId + ":" + dataset + ":" + sha256Hex(canonicalQuery);
+        return "metrics:v1:" + workspaceId + ":" + dataset + ":";
     }
 
     /** Limiter keys contain e-mail addresses and IPs; Redis only ever sees their hash. */
