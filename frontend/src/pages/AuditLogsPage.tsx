@@ -1,25 +1,45 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { auditApi } from '../api/endpoints';
+import { auditApi, workspacesApi } from '../api/endpoints';
 import { formatErrorForUi } from '../api/errors';
 
 export const AuditLogsPage: React.FC = () => {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const wsId = Number(workspaceId);
   const [entityType, setEntityType] = useState('');
+  const [userIdInput, setUserIdInput] = useState('');
   const [page, setPage] = useState(0);
 
+  const parsedUserId = userIdInput.trim() ? Number(userIdInput.trim()) : undefined;
+  const validUserId = parsedUserId !== undefined && Number.isFinite(parsedUserId) ? parsedUserId : undefined;
+
+  const { data: workspacesPage, isLoading: loadingWorkspaces } = useQuery({
+    queryKey: ['workspaces', 'active'],
+    queryFn: () => workspacesApi.list({ size: 50 }),
+  });
+  const myRole = workspacesPage?.content.find((w) => w.id === wsId)?.role;
+  const isAdmin = myRole === 'ADMIN';
+
   const { data, isLoading, error } = useQuery({
-    queryKey: ['auditLogs', wsId, entityType, page],
+    queryKey: ['auditLogs', wsId, entityType, validUserId, page],
     queryFn: () =>
       auditApi.listWorkspace(wsId, {
         entityType: entityType || undefined,
+        userId: validUserId,
         page,
         size: 20,
       }),
-    enabled: Number.isFinite(wsId),
+    enabled: Number.isFinite(wsId) && isAdmin,
   });
+
+  if (!loadingWorkspaces && myRole && !isAdmin) {
+    return (
+      <div className="alert alert-error">
+        <strong>Only the Admin can see this page.</strong>
+      </div>
+    );
+  }
 
   return (
     <div className="stack" style={{ gap: '1.25rem' }}>
@@ -29,22 +49,35 @@ export const AuditLogsPage: React.FC = () => {
           <p className="page-subtitle">ADMIN only. Append-only history of workspace changes.</p>
         </div>
 
-        <select
-          className="select"
-          style={{ width: 190 }}
-          value={entityType}
-          onChange={(e) => {
-            setEntityType(e.target.value);
-            setPage(0);
-          }}
-        >
-          <option value="">All entities</option>
-          <option value="WORKSPACE">WORKSPACE</option>
-          <option value="DASHBOARD">DASHBOARD</option>
-          <option value="WIDGET">WIDGET</option>
-          <option value="MEMBER">MEMBER</option>
-          <option value="DATASET">DATASET</option>
-        </select>
+        <div className="row-wrap">
+          <select
+            className="select"
+            style={{ width: 170 }}
+            value={entityType}
+            onChange={(e) => {
+              setEntityType(e.target.value);
+              setPage(0);
+            }}
+          >
+            <option value="">All entities</option>
+            <option value="WORKSPACE">WORKSPACE</option>
+            <option value="DASHBOARD">DASHBOARD</option>
+            <option value="WIDGET">WIDGET</option>
+            <option value="MEMBER">MEMBER</option>
+            <option value="DATASET">DATASET</option>
+          </select>
+          <input
+            type="number"
+            className="input"
+            style={{ width: 140 }}
+            placeholder="User ID"
+            value={userIdInput}
+            onChange={(e) => {
+              setUserIdInput(e.target.value);
+              setPage(0);
+            }}
+          />
+        </div>
       </div>
 
       {error && <div className="alert alert-error">{formatErrorForUi(error)}</div>}

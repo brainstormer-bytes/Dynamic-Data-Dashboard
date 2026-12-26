@@ -29,11 +29,26 @@ export const TrashPage: React.FC = () => {
     return () => window.clearInterval(id);
   }, []);
 
+  const { data: workspacesPage, isLoading: loadingWorkspaces } = useQuery({
+    queryKey: ['workspaces', 'active'],
+    queryFn: () => workspacesApi.list({ size: 50 }),
+  });
+  const myRole = workspacesPage?.content.find((w) => w.id === wsId)?.role;
+  const isAdmin = myRole === 'ADMIN';
+
   const { data, isLoading, error } = useQuery({
     queryKey: ['trash', wsId],
     queryFn: () => workspacesApi.listTrash(wsId),
-    enabled: Number.isFinite(wsId),
+    enabled: Number.isFinite(wsId) && isAdmin,
   });
+
+  if (!loadingWorkspaces && myRole && !isAdmin) {
+    return (
+      <div className="alert alert-error">
+        <strong>Only the Admin can see this page.</strong>
+      </div>
+    );
+  }
 
   const restoreMutation = useMutation({
     mutationFn: (item: TrashItem) => {
