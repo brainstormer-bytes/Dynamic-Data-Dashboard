@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { auditApi } from '../api/endpoints';
 import { auditApi, workspacesApi } from '../api/endpoints';
 import { formatErrorForUi } from '../api/errors';
 
@@ -8,6 +9,19 @@ export const AuditLogsPage: React.FC = () => {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const wsId = Number(workspaceId);
   const [entityType, setEntityType] = useState('');
+  const [page, setPage] = useState(0);
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['auditLogs', wsId, entityType, page],
+    queryFn: () =>
+      auditApi.listWorkspace(wsId, {
+        entityType: entityType || undefined,
+        page,
+        size: 20,
+      }),
+    enabled: Number.isFinite(wsId),
+  });
+
   const [userIdInput, setUserIdInput] = useState('');
   const [page, setPage] = useState(0);
 
@@ -49,6 +63,22 @@ export const AuditLogsPage: React.FC = () => {
           <p className="page-subtitle">ADMIN only. Append-only history of workspace changes.</p>
         </div>
 
+        <select
+          className="select"
+          style={{ width: 190 }}
+          value={entityType}
+          onChange={(e) => {
+            setEntityType(e.target.value);
+            setPage(0);
+          }}
+        >
+          <option value="">All entities</option>
+          <option value="WORKSPACE">WORKSPACE</option>
+          <option value="DASHBOARD">DASHBOARD</option>
+          <option value="WIDGET">WIDGET</option>
+          <option value="MEMBER">MEMBER</option>
+          <option value="DATASET">DATASET</option>
+        </select>
         <div className="row-wrap">
           <select
             className="select"

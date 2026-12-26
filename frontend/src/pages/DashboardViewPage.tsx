@@ -50,12 +50,17 @@ const WidgetCard: React.FC<{
       URL.revokeObjectURL(url);
       notify(`Downloaded ${filename}`, 'success');
     } catch (err) {
+      // Blob error responses may not be parsed as JSON automatically; show clean fallback
       notify(formatErrorForUi(err), 'error');
     } finally {
       setExporting(null);
     }
   };
 
+  const spanClass = widget.chartType === 'KPI' ? 'widget-span-4' : 'widget-span-6';
+
+  return (
+    <div className={`card stack ${spanClass}`} style={{ gap: '0.75rem' }}>
   return (
     <div className={`card stack ${resolveSpanClass(widget)}`} style={{ gap: '0.75rem' }}>
       <div className="row-between" style={{ alignItems: 'flex-start' }}>
@@ -207,6 +212,7 @@ export const DashboardViewPage: React.FC = () => {
     <div className="stack" style={{ gap: '1.25rem' }}>
       <div className="page-header">
         <div>
+          <Link to={`/workspaces/${wsId}`} className="small" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', marginBottom: '0.35rem' }}>
           <Link
             to={`/workspaces/${wsId}`}
             className="small"
@@ -222,6 +228,20 @@ export const DashboardViewPage: React.FC = () => {
         </div>
 
         {canEdit && (
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={!datasets.length}
+            onClick={() => {
+              setEditingWidget(undefined);
+              setBuilderOpen(true);
+            }}
+          >
+            <Plus size={16} /> Add widget
+          </button>
+        )}
+      </div>
+
           <div className="row">
             <button
               type="button"

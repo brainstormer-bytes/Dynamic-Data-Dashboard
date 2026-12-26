@@ -1,5 +1,13 @@
 import React from 'react';
 import { NavLink, useNavigate, useParams } from 'react-router-dom';
+import {
+  Activity,
+  FolderKanban,
+  LayoutDashboard,
+  LogOut,
+  Trash2,
+  Users,
+} from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Activity,
@@ -68,6 +76,26 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               Dashboards & Data
             </NavLink>
             <NavLink
+              to={`/workspaces/${workspaceId}/members`}
+              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+            >
+              <Users size={17} />
+              Members
+            </NavLink>
+            <NavLink
+              to={`/workspaces/${workspaceId}/trash`}
+              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+            >
+              <Trash2 size={17} />
+              Trash
+            </NavLink>
+            <NavLink
+              to={`/workspaces/${workspaceId}/audit-logs`}
+              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+            >
+              <Activity size={17} />
+              Audit Logs
+            </NavLink>
               to={`/workspaces/${workspaceId}/explore`}
               className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
             >

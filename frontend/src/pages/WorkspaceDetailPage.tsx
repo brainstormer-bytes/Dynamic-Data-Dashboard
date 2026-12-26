@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowRight, Database, Plus, Trash2 } from 'lucide-react';
+import { dashboardsApi, datasetsApi, workspacesApi } from '../api/endpoints';
+import { formatErrorForUi } from '../api/errors';
+import { useToast } from '../context/ToastContext';
 import { ArrowRight, Database, Plus, Trash2, Upload } from 'lucide-react';
 import { dashboardsApi, datasetsApi, workspacesApi } from '../api/endpoints';
 import { formatErrorForUi } from '../api/errors';
@@ -180,6 +184,27 @@ export const WorkspaceDetailPage: React.FC = () => {
         )}
       </section>
 
+      <section className="stack">
+        <h2 style={{ margin: 0, fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+          <Database size={18} /> Datasets
+        </h2>
+        {!datasets?.length ? (
+          <div className="card muted small">No datasets registered in this workspace yet.</div>
+        ) : (
+          <div className="grid-cards">
+            {datasets.map((ds) => (
+              <div key={ds.key} className="card stack" style={{ gap: '0.5rem' }}>
+                <div className="row-between">
+                  <strong>{ds.label}</strong>
+                  <span className="badge">{ds.key}</span>
+                </div>
+                <div className="row-wrap">
+                  {ds.columns.map((c) => (
+                    <span key={c.key} className="badge" title={`Aggs: ${c.allowedAggregations.join(', ')}`}>
+                      {c.key}: {c.dataType}
+                    </span>
+                  ))}
+                </div>
       <section id="datasets" className="stack">
         <div className="row-between">
           <h2 style={{ margin: 0, fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>

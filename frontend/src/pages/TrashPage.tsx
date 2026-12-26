@@ -29,6 +29,12 @@ export const TrashPage: React.FC = () => {
     return () => window.clearInterval(id);
   }, []);
 
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['trash', wsId],
+    queryFn: () => workspacesApi.listTrash(wsId),
+    enabled: Number.isFinite(wsId),
+  });
+
   const { data: workspacesPage, isLoading: loadingWorkspaces } = useQuery({
     queryKey: ['workspaces', 'active'],
     queryFn: () => workspacesApi.list({ size: 50 }),
