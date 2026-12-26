@@ -64,4 +64,17 @@ public class MetricCache {
         }
         local.put(key, value);
     }
+
+    /** Clears cached metric results for one workspace dataset from both Redis (if enabled) and local fallback. */
+    public void evictDataset(Long workspaceId, String datasetKey) {
+        String prefix = CacheKeys.metricPrefix(workspaceId, datasetKey);
+        local.asMap().keySet().removeIf(k -> k.startsWith(prefix));
+        if (remote != null) {
+            try {
+                remote.evictByPrefix(prefix);
+            } catch (RuntimeException e) {
+                log.warn("Redis cache unavailable during eviction ({})", e.getClass().getSimpleName());
+            }
+        }
+    }
 }

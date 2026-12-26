@@ -6,6 +6,10 @@ jwt:
 spring:
   application:
     name: Criteria-API
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
   datasource:
     url: ${DB_URL}
     username: ${DB_USER}
